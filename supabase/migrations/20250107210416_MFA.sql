@@ -1,8 +1,12 @@
-CREATE OR REPLACE FUNCTION auth.is_user_authenticated()
-RETURNS boolean
-LANGUAGE sql
-SECURITY DEFINER
-AS $$
+create schema if not exists "authenticative";
+
+set check_function_bodies = off;
+
+CREATE OR REPLACE FUNCTION authenticative.is_user_authenticated()
+ RETURNS boolean
+ LANGUAGE sql
+ SECURITY DEFINER
+AS $function$
   SELECT array[(select auth.jwt()->>'aal')] <@ (
     SELECT
       CASE
@@ -13,4 +17,6 @@ AS $$
     WHERE (auth.uid() = user_id)
     AND status = 'verified'
   );
-$$;
+$function$
+;
+
